@@ -35,6 +35,18 @@ export function updateUserProfile () {
           req.body.username !== user.username
       })
 
+      const username = req.body.username
+      if (typeof username === 'string') {
+        const sstiMatch = username.match(/#{(.*)}/)
+        if (sstiMatch !== null) {
+          const code = username.substring(2, username.length - 1)
+          if (!/^[0-9+\-*\/%() ]+$/.test(code)) {
+            next(new Error('Blocked illegal activity by ' + req.socket.remoteAddress))
+            return
+          }
+        }
+      }
+
       const savedUser = await user.update({ username: req.body.username })
       const userWithStatus = utils.queryResultToJson(savedUser)
       const updatedToken = security.authorize(userWithStatus)
